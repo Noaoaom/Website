@@ -14,7 +14,7 @@ export const site = {
   tagline: "Industrial Cinema 2.0",
   menu: {
     links: [
-      { label: "About me", href: "/about", panel: "about" as MenuPanel },
+      { label: "About", href: "/about", panel: "about" as MenuPanel },
       { label: "Contacts", href: "/contacts", panel: "contacts" as MenuPanel },
       { label: "Impressum", href: "/impressum", panel: "impressum" as MenuPanel },
     ],

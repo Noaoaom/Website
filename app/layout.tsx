@@ -1,13 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import { astonScriptFont, drownerFont, siteFont } from "./fonts";
 import { site } from "@/lib/site";
-import { heroMedia } from "@/lib/projects";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
+const description = `${site.name} — films for music, fashion and culture. Music videos, aftermovies, events and film scenes, directed, shot and cut in Berlin.`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://dickhausen.de"),
   title: `${site.name} - ${site.tagline}`,
-  description: `${site.name} — ${site.tagline}. Direction, video and production for fashion, art and culture.`,
+  description,
+  openGraph: {
+    title: site.name,
+    description,
+    url: "/",
+    siteName: site.name,
+    images: [{ url: "/posters/hero.jpg", width: 1280, height: 720 }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -22,11 +33,6 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${siteFont.variable} ${astonScriptFont.variable} ${drownerFont.variable} lenis`}>
-      <head>
-        {heroMedia.video ? (
-          <link rel="preload" as="video" href={heroMedia.video} />
-        ) : null}
-      </head>
       <body className={`${siteFont.className} relative bg-black font-sans text-brand-red antialiased`}>
         <Providers>{children}</Providers>
       </body>

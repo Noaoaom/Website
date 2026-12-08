@@ -107,12 +107,12 @@ h6.font-drowner,
 }
 
 .footer-contacts-band {
-  height: 32dvh;
+  height: 14dvh;
 }
 
 @media (min-width: 768px) {
   .footer-contacts-band {
-    height: 22dvh;
+    height: 12dvh;
   }
 }
 .no-scrollbar::-webkit-scrollbar {

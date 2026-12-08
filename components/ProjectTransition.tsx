@@ -328,6 +328,16 @@ export default function ProjectTransition() {
         }
         if (!targetVideo) return true;
         const pageVideo = findPageVideo();
+        // Data Saver: MediaCover renders the poster only — nothing to wait for.
+        if (pageVideo === null && document.querySelector("main") !== null) {
+          const saveData = Boolean(
+            (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+              ?.saveData
+          );
+          if (saveData || window.matchMedia("(prefers-reduced-data: reduce)").matches) {
+            return true;
+          }
+        }
         return (
           pageVideo !== null &&
           pageVideo.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
@@ -340,7 +350,7 @@ export default function ProjectTransition() {
       if (cancelled) return;
 
       // Line the page video up with the overlay frame so the fade is invisible.
-      // Last <video> is the sharp foreground (portrait media puts a blurred copy first).
+      // Last <video> is the visible foreground.
       const overlayVideos = document.querySelectorAll<HTMLVideoElement>(
         "[data-transition-direction] video"
       );

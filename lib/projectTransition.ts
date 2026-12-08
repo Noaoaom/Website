@@ -11,13 +11,23 @@ export type TransitionOrigin = {
 /** Visible rect of a clip-path `inset(...%)` media layer, in viewport px. */
 export function measureClippedMedia(el: HTMLElement): TransitionOrigin {
   const rect = el.getBoundingClientRect();
-  const inset = (el.style.clipPath.match(/-?[\d.]+(?=%)/g) ?? []).map(Number);
-  const [t = 0, r = t, b = t, l = r] = inset;
+  const clip = el.style.clipPath || getComputedStyle(el).clipPath;
+  // inset(...) values in % or px; vertical sides resolve against height.
+  const parts = [...(clip.match(/inset\(([^)]*)\)/)?.[1] ?? "").matchAll(/(-?[\d.]+)(px|%)?/g)].map(
+    (m) => ({ value: Number(m[1]), unit: m[2] ?? "px" })
+  );
+  const [pt, pr = pt, pb = pt, pl = pr] = parts;
+  const px = (p: { value: number; unit: string } | undefined, size: number) =>
+    !p ? 0 : p.unit === "%" ? (size * p.value) / 100 : p.value;
+  const t = px(pt, rect.height);
+  const b = px(pb, rect.height);
+  const r = px(pr, rect.width);
+  const l = px(pl, rect.width);
   return {
-    left: rect.left + (rect.width * l) / 100,
-    top: rect.top + (rect.height * t) / 100,
-    width: rect.width * (1 - (l + r) / 100),
-    height: rect.height * (1 - (t + b) / 100),
+    left: rect.left + l,
+    top: rect.top + t,
+    width: rect.width - l - r,
+    height: rect.height - t - b,
     mediaTop: rect.top,
   };
 }

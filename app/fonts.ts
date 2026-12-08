@@ -16,7 +16,7 @@ export const astonScriptFont = localFont({
   src: "../public/fonts/Aston Script.ttf",
   variable: "--font-aston-script",
   display: "swap",
-  preload: true,
+  preload: false,
   fallback: ["cursive", "serif"],
 });
 
@@ -25,7 +25,7 @@ export const drownerFont = localFont({
   src: "../public/fonts/Drowner-Free.otf",
   variable: "--font-drowner",
   display: "swap",
-  preload: true,
+  preload: false,
   fallback: ["Impact", "Arial Black", "sans-serif"],
 });
 

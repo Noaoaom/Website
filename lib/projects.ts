@@ -5,7 +5,7 @@ export type Credit = {
 
 export type Project = {
   slug: string;
-  /** Big serif headline shown over the media. */
+  /** Big headline shown over the media. */
   title: string;
   /** Short tagline shown under the headline. */
   subtitle: string;
@@ -15,14 +15,30 @@ export type Project = {
   titleFont?: "aston-script" | "drowner";
   /** Optional logo shown instead of the title (brand red via CSS mask). */
   titleLogo?: string;
-  /** Client / brand name shown in the top curtain. */
+  /** Client / brand / artist. */
   client: string;
-  /** Two digit index shown in the side curtain. */
+  /** Kind of work, e.g. "Music video". */
+  category: string;
+  year: string;
+  /** Two digit index. */
   number: string;
-  /** Poster image — replace with your own artwork (any aspect, it is cropped full-bleed). */
+  /** Poster frame (first frame of the loop) — shown until the video plays. */
   image: string;
-  /** Optional looping preview video (mp4/webm). Leave undefined to use the image only. */
+  /** Short muted preview loop used on home, in transitions and as page hero. */
   video?: string;
+  /** Full-length web cut, loaded only when someone presses play. */
+  film?: string;
+  /** Length of the full film in seconds (shown before anything loads). */
+  filmDuration?: number;
+  /** Three stills for the project page. */
+  stills?: string[];
+  /** One or two sentences for the project page. */
+  description?: string;
+  /**
+   * "low": title sits near the bottom instead of the centre, for footage
+   * with burnt-in captions in the middle of the frame.
+   */
+  titlePlacement?: "center" | "low";
   /** Vertical (9:16) media — shown full-frame with blurred side fill. */
   mediaAspect?: "portrait";
   /** Section background: curtains + frame color alternate between black and red. */
@@ -30,94 +46,119 @@ export type Project = {
   credits: Credit[];
 };
 
+const media = (slug: string) => ({
+  image: `/posters/${slug}.jpg`,
+  video: `/Videos/${slug}-loop.mp4`,
+  film: `/Videos/${slug}-full.mp4`,
+  stills: [1, 2, 3].map((i) => `/stills/${slug}-${i}.jpg`),
+});
+
 export const projects: Project[] = [
   {
-    slug: "project-one",
+    slug: "artclub-amano",
+    title: "Artclub × Amano",
+    subtitle: "x Amano",
+    titleLogo: "/logos/artclub-logo-new-r-light.png",
+    client: "Artclub",
+    category: "Aftermovie",
+    year: "2026",
+    number: "01",
+    ...media("artclub-amano"),
+    filmDuration: 33,
+    description:
+      "A summer evening on the Amano rooftop: DJs, dancefloor and golden hour, cut as a fast vertical aftermovie for Artclub.",
+    mediaAspect: "portrait",
+    theme: "black",
+    credits: [],
+  },
+  {
+    slug: "artclub-studio1111",
+    title: "Artclub × Studio 1111",
+    subtitle: "x Studio 1111",
+    titleLogo: "/logos/artclub-logo-new-r-light.png",
+    client: "Artclub",
+    category: "Aftermovie",
+    year: "2026",
+    number: "02",
+    ...media("artclub-studio1111"),
+    filmDuration: 30,
+    description:
+      "Art, lights and a packed room at Studio 1111. An aftermovie that moves between the exhibition and the night.",
+    mediaAspect: "portrait",
+    theme: "red",
+    credits: [],
+  },
+  {
+    slug: "fashion-nova",
+    title: "Fashion Nova",
+    subtitle: "",
+    client: "Fashion Nova",
+    category: "Music video",
+    year: "2026",
+    number: "03",
+    titlePlacement: "low",
+    ...media("fashion-nova"),
+    filmDuration: 38,
+    description:
+      "A music video shot at night across Berlin: wide lenses, hard light and typography cut to the beat.",
+    theme: "black",
+    credits: [],
+  },
+  {
+    slug: "fine-dining",
     title: "Fine Dining",
     subtitle: "with @ZoranPingel",
     subtitleHref: "https://www.instagram.com/zoranpingel/",
     titleFont: "aston-script",
-    client: "@zoranpingel",
-    number: "01",
-    image: "/placeholders/project-1.svg",
-    video: "/Videos/Dining-web.mp4",
-    theme: "black",
-    credits: [
-      { role: "Director", name: "Name Surname" },
-      { role: "DOP", name: "Name Surname" },
-      { role: "Production", name: "Studio Name" },
-      { role: "Editing", name: "Name Surname" },
-    ],
+    client: "Zoran Pingel",
+    category: "Event",
+    year: "2026",
+    number: "04",
+    ...media("fine-dining"),
+    filmDuration: 67,
+    description:
+      "A supper-club evening hosted by Zoran Pingel, from the kitchen pass to the last toast.",
+    theme: "red",
+    credits: [],
   },
   {
-    slug: "project-two",
+    slug: "maria-gabriela",
+    title: "The Scene",
+    subtitle: "with Maria Gabriela",
+    client: "Maria Gabriela",
+    category: "Film scene",
+    year: "2026",
+    number: "05",
+    ...media("maria-gabriela"),
+    filmDuration: 105,
+    description:
+      "A classic film scene, re-shot with influencer Maria Gabriela: one conversation, one garden, cinematic coverage.",
+    theme: "black",
+    credits: [],
+  },
+  {
+    slug: "idc",
     title: "IDC",
     subtitle: "with @youngboypiet",
     subtitleHref: "https://www.instagram.com/youngboypiet/",
     titleFont: "drowner",
-    client: "YBP",
-    number: "02",
-    image: "/placeholders/project-2.svg",
-    video: "/Videos/YBP-web.mp4",
+    client: "Youngboypiet",
+    category: "Music video",
+    year: "2026",
+    number: "06",
+    titlePlacement: "low",
+    ...media("idc"),
+    filmDuration: 116,
+    description:
+      "Music video for \u201cI Don\u2019t Care\u201d by Youngboypiet: Berlin sunsets, late-night Sp\u00e4tis and lyrics that jump off the screen.",
     theme: "red",
-    credits: [
-      { role: "Director", name: "Name Surname" },
-      { role: "DOP", name: "Name Surname" },
-      { role: "Production", name: "Studio Name" },
-    ],
-  },
-  {
-    slug: "project-three",
-    title: "Artclub",
-    subtitle: "x Amano",
-    titleLogo: "/logos/artclub-logo-new-r-light.png",
-    client: "Artclub",
-    number: "03",
-    image: "/placeholders/project-3.svg",
-    video: "/Videos/Artclub-web.mp4",
-    mediaAspect: "portrait",
-    theme: "black",
-    credits: [
-      { role: "Director", name: "Name Surname" },
-      { role: "DOP", name: "Name Surname" },
-      { role: "Styling", name: "Name Surname" },
-      { role: "Production", name: "Studio Name" },
-    ],
-  },
-  {
-    slug: "project-four",
-    title: "Quattro",
-    subtitle: "Heritage brand film",
-    client: "Client Four",
-    number: "04",
-    image: "/placeholders/project-4.svg",
-    theme: "red",
-    credits: [
-      { role: "Director", name: "Name Surname" },
-      { role: "DOP", name: "Name Surname" },
-      { role: "Production", name: "Studio Name" },
-    ],
-  },
-  {
-    slug: "project-five",
-    title: "The Fifth House",
-    subtitle: "A campaign story",
-    client: "Client Five",
-    number: "05",
-    image: "/placeholders/project-5.svg",
-    theme: "black",
-    credits: [
-      { role: "Director", name: "Name Surname" },
-      { role: "DOP", name: "Name Surname" },
-      { role: "Music", name: "Name Surname" },
-      { role: "Production", name: "Studio Name" },
-    ],
+    credits: [],
   },
 ];
 
 export const heroMedia = {
   /** Full-screen reel behind the landing view. */
-  image: "/placeholders/hero.svg",
+  image: "/posters/hero.jpg",
   video: "/Videos/Blitz-web.mp4",
 };
 

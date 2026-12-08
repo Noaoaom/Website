@@ -12,7 +12,9 @@ type BaseProps = {
   underline?: boolean;
 };
 
-function Char({ char }: { char: string }) {
+function Char({ char: raw }: { char: string }) {
+  // inline-block swallows plain spaces; keep them visible.
+  const char = raw === " " ? "\u00A0" : raw;
   return (
     <span className="relative -mx-[0.1em] inline-block overflow-hidden px-[0.1em] py-[0.15em]">
       <span className="block leading-[1.2] transition-transform duration-300 ease-out group-hover:-translate-y-full">

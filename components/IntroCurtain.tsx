@@ -18,6 +18,7 @@ import { SLOT_HEIGHT_VH, SLOT_WIDTH_VW } from "./intro/useIntroReelMotion";
 import { carouselRedMaskClip } from "@/lib/introCarouselClip";
 import { waitUntil } from "@/lib/waitUntil";
 import MediaCover from "./ui/MediaCover";
+import { useFinePointer } from "./hooks";
 import { useUI } from "./Providers";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -58,6 +59,15 @@ function IntroMediaLayer({
   cropProgress,
   revealVertical,
 }: IntroMediaLayerProps) {
+  // Mount the <video> only once the preload gate has buffered it, so the
+  // browser serves it from cache instead of downloading it a second time.
+  // Phones only mount what the gate buffered (hero + first project); the
+  // other carousel beats are 50 ms long, their posters carry them.
+  const { mediaPreloadComplete } = useUI();
+  const finePointer = useFinePointer();
+  const mountVideo =
+    mediaPreloadComplete && (finePointer || item.isHero || index === 0);
+
   const clipPath = useTransform(cropProgress, (localT) => {
     const visible = easeZoom(Math.min(Math.max(localT, 0), 1));
     return cropInsetFromVisible(visible);
@@ -88,7 +98,7 @@ function IntroMediaLayer({
       <motion.div className="absolute inset-0" style={{ opacity: mediaOpacity }}>
         <MediaCover
           image={item.image}
-          video={item.video}
+          video={mountVideo ? item.video : undefined}
           alt={item.alt}
           fit="cover"
           priority

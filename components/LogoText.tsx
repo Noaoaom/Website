@@ -1,6 +1,7 @@
 type LogoTextProps = {
   className?: string;
   color?: string;
+  /** Fixed px size; omit to fill the parent box. */
   width?: number;
   height?: number;
 };
@@ -8,8 +9,8 @@ type LogoTextProps = {
 export default function LogoText({
   className = "",
   color = "#D60001",
-  width = 624,
-  height = 145,
+  width,
+  height,
 }: LogoTextProps) {
   return (
     <div

@@ -37,7 +37,7 @@ export default function AboutContent({ variant, onBack }: AboutContentProps) {
           </HoverLink>
         )}
         <h1 className="font-ivar text-[48px] uppercase leading-[0.85] md:text-[80px]">
-          About me
+          About
         </h1>
       </div>
 

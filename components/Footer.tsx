@@ -16,27 +16,28 @@ type FooterProps = {
 };
 
 /** Contacts / social band (desktop). */
-export const FOOTER_CONTENT_DVH = 22;
+export const FOOTER_CONTENT_PX = 88;
 /** Contacts / social band (mobile — stacked layout needs more room). */
-export const FOOTER_CONTENT_MOBILE_DVH = 32;
+export const FOOTER_CONTENT_MOBILE_PX = 80;
 /** Copyright + credits band below the wordmark. */
-export const FOOTER_META_DVH = 5;
+/** Fixed px heights: dvh-based bands let the e-mail row slide into the wordmark on short windows. */
+export const FOOTER_META_PX = 56;
 /** Fallback title band before wordmark measurement. */
 export const FOOTER_TITLE_FALLBACK_DVH = 24;
 
 /** Full footer height fallback — also the scroll distance that reveals it. */
 export const FOOTER_TOTAL_DVH =
-  FOOTER_CONTENT_MOBILE_DVH + FOOTER_TITLE_FALLBACK_DVH + FOOTER_META_DVH;
+  FOOTER_TITLE_FALLBACK_DVH + 14;
 
 const WORDMARK_SCALE_START = 0.72;
-const CONTACTS_OFFSET_PX = 96;
+const CONTACTS_OFFSET_PX = 48;
 const CONTACTS_OFFSET_MOBILE_PX = 40;
 const META_ROW_OFFSET_VH = 12;
-const FOOTER_TOP_PADDING_MOBILE_PX = 48;
+const FOOTER_TOP_PADDING_MOBILE_PX = 16;
 
 function useFooterLayout() {
   const [layout, setLayout] = useState({
-    contentDvh: FOOTER_CONTENT_MOBILE_DVH,
+    contentPx: FOOTER_CONTENT_MOBILE_PX,
     contactsOffsetPx: CONTACTS_OFFSET_MOBILE_PX,
     topPaddingPx: FOOTER_TOP_PADDING_MOBILE_PX,
   });
@@ -45,7 +46,7 @@ function useFooterLayout() {
     const update = () => {
       const mobile = window.innerWidth < 768;
       setLayout({
-        contentDvh: mobile ? FOOTER_CONTENT_MOBILE_DVH : FOOTER_CONTENT_DVH,
+        contentPx: mobile ? FOOTER_CONTENT_MOBILE_PX : FOOTER_CONTENT_PX,
         contactsOffsetPx: mobile ? CONTACTS_OFFSET_MOBILE_PX : CONTACTS_OFFSET_PX,
         topPaddingPx: mobile ? FOOTER_TOP_PADDING_MOBILE_PX : 0,
       });
@@ -93,17 +94,17 @@ function useFooterRevealMotion(
 
 function buildFooterHeight(
   titleBandHeightPx: number,
-  contentDvh: number,
+  contentPx: number,
   topPaddingPx: number
 ) {
   const topPad = topPaddingPx > 0 ? `${topPaddingPx}px + ` : "";
   const safeBottom = "env(safe-area-inset-bottom, 0px)";
 
   if (titleBandHeightPx <= 0) {
-    return `calc(${topPad}${contentDvh}dvh + ${FOOTER_TITLE_FALLBACK_DVH}dvh + ${FOOTER_META_DVH}dvh + ${safeBottom})`;
+    return `calc(${topPad}${contentPx}px + ${FOOTER_TITLE_FALLBACK_DVH}dvh + ${FOOTER_META_PX}px + ${safeBottom})`;
   }
 
-  return `calc(${topPad}${contentDvh}dvh + ${titleBandHeightPx}px + ${FOOTER_META_DVH}dvh + ${safeBottom})`;
+  return `calc(${topPad}${contentPx}px + ${titleBandHeightPx}px + ${FOOTER_META_PX}px + ${safeBottom})`;
 }
 
 export default function Footer({
@@ -116,7 +117,7 @@ export default function Footer({
   const revealRef = useRef<HTMLDivElement>(null);
   const [titleBandHeightPx, setTitleBandHeightPx] = useState(0);
   const [wordmarkTopInsetPx, setWordmarkTopInsetPx] = useState(0);
-  const { contentDvh, contactsOffsetPx, topPaddingPx } = useFooterLayout();
+  const { contentPx, contactsOffsetPx, topPaddingPx } = useFooterLayout();
 
   const { scrollYProgress } = useScroll({
     target: revealRef,
@@ -127,7 +128,7 @@ export default function Footer({
     useFooterRevealMotion(scrollYProgress, contactsOffsetPx);
   const footerHeight = buildFooterHeight(
     titleBandHeightPx,
-    contentDvh,
+    contentPx,
     topPaddingPx
   );
 
@@ -146,7 +147,7 @@ export default function Footer({
       />
 
       <footer
-        className="pointer-events-auto fixed inset-x-0 bottom-0 z-0 flex w-full flex-col overflow-x-hidden px-6 pt-12 transition-colors duration-700 md:pt-0 lg:px-12"
+        className="pointer-events-auto fixed inset-x-0 bottom-0 z-0 flex w-full flex-col overflow-x-hidden px-4 pt-4 transition-colors duration-700 md:px-12 md:pt-0"
         style={{
           height: footerHeight,
           maxHeight: footerHeight,
@@ -155,35 +156,20 @@ export default function Footer({
         }}
       >
         <motion.div
-          className="footer-contacts-band flex shrink-0 flex-col justify-start py-6 md:justify-center md:py-8"
-          style={{ y: contactsY }}
+          className="flex shrink-0 flex-col justify-center"
+          style={{ y: contactsY, height: contentPx }}
         >
-          <div className="flex w-full flex-col items-center justify-start gap-6 md:flex-row md:items-start md:justify-around md:gap-8">
-            <div className="flex flex-col gap-2 text-center md:gap-4">
-              <span className="block font-ivar text-[32px] uppercase leading-none md:text-[45px]">
-                Contacts
-              </span>
-              <HoverLink
-                href={`mailto:${site.email}`}
-                className="font-helvetica text-[15px] uppercase md:text-[21px]"
-              >
-                {site.email}
-              </HoverLink>
-            </div>
-
-            <div className="flex flex-col items-center gap-2 text-center md:gap-4">
-              <span className="block font-ivar text-[32px] uppercase leading-none md:text-[45px]">
-                Social
-              </span>
-              <div className="flex w-full justify-center">
-                <InstagramLink className="font-helvetica text-[15px] uppercase md:text-[21px]" />
-              </div>
-            </div>
+          {/* One quiet line: the big contact moment lives in the studio block. */}
+          <div className="flex w-full items-center justify-between gap-6 border-t border-current/25 pt-4 font-helvetica text-[13px] uppercase tracking-[0.04em] md:text-[15px]">
+            <HoverLink href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center">
+              {site.email}
+            </HoverLink>
+            <InstagramLink className="min-h-11 min-w-11 justify-end text-[20px]" />
           </div>
         </motion.div>
 
         <div
-          className="relative -mx-6 flex w-[calc(100%+3rem)] shrink-0 items-start justify-center overflow-x-clip lg:-mx-12 lg:w-[calc(100%+6rem)]"
+          className="relative -mx-4 flex w-[calc(100%+2rem)] shrink-0 items-start justify-center overflow-x-clip md:-mx-12 md:w-[calc(100%+6rem)]"
           style={{
             height:
               titleBandHeightPx > 0
@@ -195,21 +181,22 @@ export default function Footer({
         >
           <FooterWordmark
             revealScale={wordmarkScale}
+            colorClass={isRed ? "text-black" : "text-brand-red"}
             onMeasure={handleWordmarkMeasure}
           />
         </div>
 
         <motion.div className="w-full shrink-0" style={{ y: metaRowY }}>
           <div
-            className="flex w-full flex-col items-start gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] pt-2 text-left md:flex-row md:items-center md:justify-between md:gap-3 md:pb-5 md:pt-1"
-            style={{ minHeight: `${FOOTER_META_DVH}dvh` }}
+            className="flex w-full flex-row items-center justify-between gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-4"
+            style={{ minHeight: `${FOOTER_META_PX}px` }}
           >
-            <p className="max-w-full font-helvetica text-[13px] uppercase leading-normal tracking-widest md:text-[18px]">
+            <p className="min-w-0 truncate font-helvetica text-[12px] uppercase leading-normal tracking-[0.04em] md:text-[15px]">
               {site.copyright}
             </p>
             <Link
               href={site.impressum.url}
-              className="font-helvetica text-[15px] uppercase leading-normal tracking-widest transition-opacity hover:opacity-70 md:text-[18px]"
+              className="inline-flex min-h-11 shrink-0 items-center font-helvetica text-[12px] uppercase leading-normal tracking-[0.04em] transition-opacity hover:opacity-70 md:text-[15px]"
             >
               {site.impressum.label}
             </Link>

@@ -21,7 +21,7 @@ const itemMotion = (index: number) => ({
 });
 
 const menuShellClass =
-  "flex h-full min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pb-[max(3rem,env(safe-area-inset-bottom,0px))] pt-[calc(5.5rem+env(safe-area-inset-top,0px))] md:pt-[calc(7.5rem+env(safe-area-inset-top,0px))] lg:px-12";
+  "flex h-full min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-4 landscape:max-md:pt-[calc(3.5rem+env(safe-area-inset-top,0px))] pb-[max(3rem,env(safe-area-inset-bottom,0px))] pt-[calc(5.5rem+env(safe-area-inset-top,0px))] md:pt-[calc(7.5rem+env(safe-area-inset-top,0px))] lg:px-12";
 
 export default function MenuOverlay() {
   const {
@@ -47,6 +47,9 @@ export default function MenuOverlay() {
     if (!menuOpen || menuPanel === "impressum") return;
 
     const blockScroll = (event: Event) => {
+      // Let the overlay itself scroll (short landscape phones need it).
+      const target = event.target as Element | null;
+      if (target?.closest?.("[data-lenis-prevent]")) return;
       event.preventDefault();
     };
 
@@ -72,11 +75,11 @@ export default function MenuOverlay() {
         >
           <div className={menuShellClass}>
             <HoverButton
-              className="mb-6 shrink-0 font-helvetica text-[15px] uppercase md:mb-8 md:text-[21px]"
+              className="mb-6 shrink-0 self-start font-helvetica text-[15px] uppercase md:mb-8 md:text-[21px]"
               underline={false}
               onClick={closeMenu}
             >
-              Back
+              Close
             </HoverButton>
 
             <div className="mb-8 flex flex-col overflow-visible md:mb-10">

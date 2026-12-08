@@ -12,15 +12,18 @@ export type FooterWordmarkMeasure = {
 
 type FooterWordmarkProps = {
   revealScale: MotionValue<number>;
+  /** Text colour class; must contrast with the footer background. */
+  colorClass?: string;
   onMeasure?: (measure: FooterWordmarkMeasure) => void;
 };
 
 const REF_FONT_PX = 100;
 const wordmarkClass =
-  "hero-wordmark-text hero-wordmark-top hero-title-stroke font-ivar uppercase text-black";
+  "hero-wordmark-text hero-wordmark-top hero-title-stroke font-ivar uppercase";
 
 export default function FooterWordmark({
   revealScale,
+  colorClass = "text-black",
   onMeasure,
 }: FooterWordmarkProps) {
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -66,7 +69,7 @@ export default function FooterWordmark({
       </span>
 
       <motion.span
-        className={`${wordmarkClass} inline-block origin-top text-center will-change-transform`}
+        className={`${wordmarkClass} ${colorClass} inline-block origin-top text-center will-change-transform`}
         style={{
           fontSize: fitFontSizePx,
           lineHeight: 0.9,

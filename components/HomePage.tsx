@@ -10,6 +10,8 @@ import HeroWordmarks from "./HeroWordmarks";
 import IntroCurtain, { type IntroMediaItem } from "./IntroCurtain";
 import { syncIntroReelEndState } from "./intro/useIntroReelMotion";
 import ProjectSection, { HERO_OVERLAP_VH } from "./ProjectSection";
+import StudioStatement from "./StudioStatement";
+import WorkIndex from "./WorkIndex";
 
 /** Extra scroll while hero stays pinned before projects take over. */
 const HERO_PIN_EXTRA_VH = HERO_OVERLAP_VH;
@@ -114,13 +116,17 @@ export default function HomePage() {
             key={project.slug}
             project={project}
             index={index}
+            total={projects.length}
             overlapPrevious={index === 0 ? HERO_PIN_EXTRA_VH : 0}
           />
         ))}
       </div>
 
-      {/* Scroll room: last project moves up over the fixed footer waiting below. */}
-      <Footer theme="red" />
+      <WorkIndex />
+      <StudioStatement />
+
+      {/* Scroll room: the statement moves up over the fixed footer waiting below. */}
+      <Footer theme="black" />
     </main>
   );
 }

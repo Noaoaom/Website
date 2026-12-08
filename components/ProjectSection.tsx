@@ -14,6 +14,7 @@ import { measureClippedMedia } from "@/lib/projectTransition";
 import { startVideoHandoff } from "@/lib/videoHandoff";
 import { useUI } from "./Providers";
 import MediaCover from "./ui/MediaCover";
+import PortraitTriptych from "./PortraitTriptych";
 import ScrollRevealText, { TEXT_TRANSITION_SPEED } from "./ui/ScrollRevealText";
 import ScrollRevealLogo from "./ui/ScrollRevealLogo";
 import ProjectTitleLogo from "./ui/ProjectTitleLogo";
@@ -35,12 +36,14 @@ function easeFade(t: number): number {
 type ProjectSectionProps = {
   project: Project;
   index: number;
+  total: number;
   overlapPrevious?: number;
 };
 
 export default function ProjectSection({
   project,
   index,
+  total,
   overlapPrevious = 0,
 }: ProjectSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -128,9 +131,11 @@ export default function ProjectSection({
     const homeScrollY = lenis?.scroll ?? window.scrollY;
     const origin = mediaRef.current ? measureClippedMedia(mediaRef.current) : undefined;
     if (project.video) {
-      // Last <video> is the sharp foreground (portrait media puts a blurred copy first).
+      // Desktop 9:16: the centre triptych panel; otherwise the cover video.
       const panelVideos = mediaRef.current?.querySelectorAll("video");
-      const panelVideo = panelVideos?.[panelVideos.length - 1];
+      const panelVideo =
+        mediaRef.current?.querySelector<HTMLVideoElement>("video[data-triptych-main]") ??
+        panelVideos?.[panelVideos.length - 1];
       startVideoHandoff(project.video, panelVideo?.currentTime ?? 0);
     }
     startProjectTransition(project.slug, homeScrollY, origin);
@@ -152,6 +157,7 @@ export default function ProjectSection({
     >
       <Link
         href={`/project/${project.slug}`}
+        aria-label={`${project.title} — ${project.category}, ${project.year}`}
         className="group relative block h-full w-full"
         onClick={handleClick}
       >
@@ -161,34 +167,77 @@ export default function ProjectSection({
             className="absolute inset-0 h-dvh w-full will-change-[clip-path]"
             style={{ clipPath: revealCrop }}
           >
-            <MediaCover
-              image={project.image}
-              video={project.video}
-              alt={project.title}
-              fit={mediaProps.fit}
-              portrait={mediaProps.portrait}
-              priority={index <= 1}
-            />
+            {mediaProps.portrait ? (
+              <>
+                {/* Desktop: three 9:16 panels fill the wide frame. */}
+                <div className="absolute inset-0 hidden md:block">
+                  <PortraitTriptych
+                    video={project.video}
+                    poster={project.image}
+                    sidePosters={project.stills?.slice(0, 2)}
+                    alt={project.title}
+                  />
+                </div>
+                <div className="absolute inset-0 md:hidden">
+                  <MediaCover
+                    image={project.image}
+                    video={project.video}
+                    alt={project.title}
+                    fit={mediaProps.fit}
+                    portrait={mediaProps.portrait}
+                    priority={false}
+                  />
+                </div>
+              </>
+            ) : (
+              <MediaCover
+                image={project.image}
+                video={project.video}
+                alt={project.title}
+                fit={mediaProps.fit}
+                portrait={mediaProps.portrait}
+                priority={false}
+              />
+            )}
           </motion.div>
         </div>
 
-        <motion.div className="pointer-events-none absolute inset-0 z-[25] flex flex-col items-center justify-between px-4 py-[7dvh] md:px-12">
+        {/* Scrims keep the small red labels legible over bright footage. */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[24]"
+          style={{ clipPath: revealCrop }}
+        >
+          <div className="absolute inset-x-0 top-0 h-[28%] bg-gradient-to-b from-black/55 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.45),transparent_70%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-[28%] bg-gradient-to-t from-black/55 to-transparent" />
+        </motion.div>
+
+        <motion.div className="pointer-events-none absolute inset-0 z-[25] flex flex-col items-center justify-between px-4 pb-[max(5dvh,1.5rem)] pt-[calc(max(20px,env(safe-area-inset-top,0px))+3.25rem)] md:px-12 lg:pt-[8.5rem]">
           <div
-            className={`flex w-full items-start justify-between font-helvetica text-[15px] uppercase md:text-[21px] ${
-              isRedBg ? "text-black" : "text-brand-red"
-            }`}
+            className={`flex w-full items-start justify-between font-helvetica text-[13px] uppercase leading-none tracking-[0.04em] md:text-[15px] text-brand-red`}
           >
-            <motion.span style={{ opacity: metaOpacity, x: metaLeftX }}>
-              {project.number}
+            <motion.span
+              className="flex items-baseline gap-3 md:gap-5"
+              style={{ opacity: metaOpacity, x: metaLeftX }}
+            >
+              <span>{project.number}</span>
+              <span>{project.category}</span>
             </motion.span>
-            <motion.span style={{ opacity: metaOpacity, x: metaRightX }}>
-              {project.client}
+            <motion.span
+              className="flex items-baseline gap-3 text-right md:gap-5"
+              style={{ opacity: metaOpacity, x: metaRightX }}
+            >
+              <span>{project.year}</span>
             </motion.span>
           </div>
 
           <motion.div
             className={`flex max-w-[90%] origin-center flex-col items-center gap-4 text-center md:max-w-[70%]${
               usesDisplayTitleFont(project.titleFont) ? " py-[0.35em]" : ""
+            }${
+              // Clear the burnt-in captions in the middle of the frame.
+              project.titlePlacement === "low" ? " mb-6 mt-auto origin-bottom md:mb-10" : ""
             }`}
             style={{ scale: titleScale }}
           >
@@ -218,6 +267,7 @@ export default function ProjectSection({
                 speed={textSpeed}
               />
             )}
+            {project.subtitle ? (
             <ScrollRevealText
               as="h4"
               text={project.subtitle}
@@ -228,9 +278,31 @@ export default function ProjectSection({
               travelEm={0.45}
               speed={textSpeed}
             />
+            ) : null}
           </motion.div>
 
-          <div aria-hidden className="h-[1px]" />
+          <div
+            className={`flex w-full items-end justify-between font-helvetica text-[13px] uppercase leading-none tracking-[0.04em] md:text-[15px] text-brand-red`}
+          >
+            <motion.span
+              className="flex items-center gap-2"
+              style={{ opacity: metaOpacity, x: metaLeftX }}
+            >
+              <span className="relative">
+                View project
+                <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-500 ease-out group-hover:scale-x-100" />
+              </span>
+              <span
+                aria-hidden
+                className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-1.5"
+              >
+                &rarr;
+              </span>
+            </motion.span>
+            <motion.span style={{ opacity: metaOpacity, x: metaRightX }}>
+              {project.client}
+            </motion.span>
+          </div>
         </motion.div>
       </Link>
     </section>

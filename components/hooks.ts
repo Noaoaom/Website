@@ -49,3 +49,18 @@ export function useFillScale() {
 
   return fillScale;
 }
+
+/**
+ * Whether autoplaying background video is OK on this device. Phones get video
+ * too (muted + playsInline autoplays everywhere); only Data Saver turns it off.
+ */
+export function useAllowVideo() {
+  const [allow, setAllow] = useState(false);
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
+    setAllow(!(connection?.saveData || reducedData));
+  }, []);
+  return allow;
+}

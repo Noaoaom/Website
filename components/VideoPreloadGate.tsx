@@ -9,6 +9,7 @@ import { heroMedia, projects } from "@/lib/projects";
 import { useUI } from "./Providers";
 
 const PRELOAD_MAX_WAIT_MS = 20000;
+const PRELOAD_TOUCH_MAX_WAIT_MS = 9000;
 
 /** Buffers showcase videos while the intro wordmarks show load progress. */
 export default function VideoPreloadGate() {
@@ -38,8 +39,15 @@ export default function VideoPreloadGate() {
     const run = async () => {
       preloadImages([heroMedia.image, ...projects.map((p) => p.image)]);
 
-      const videoUrls = getPreloadVideoUrls();
-      if (videoUrls.length === 0 || !window.matchMedia("(pointer: fine)").matches) {
+      const finePointer = window.matchMedia("(pointer: fine)").matches;
+      // Phones: buffer only what the intro shows first; the rest streams in lazily.
+      const allUrls = getPreloadVideoUrls();
+      const videoUrls = finePointer ? allUrls : allUrls.slice(0, 2);
+      const saveData = Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+          ?.saveData
+      );
+      if (videoUrls.length === 0 || saveData) {
         if (!cancelled) {
           setMediaPreloadProgress(100);
           setMediaPreloadComplete(true);
@@ -55,7 +63,10 @@ export default function VideoPreloadGate() {
         (percent) => {
           if (!cancelled) setMediaPreloadProgress(percent);
         },
-        PRELOAD_MAX_WAIT_MS
+        // Phones: don't hold the intro hostage on a slow connection.
+        finePointer
+          ? PRELOAD_MAX_WAIT_MS
+          : PRELOAD_TOUCH_MAX_WAIT_MS
       );
 
       if (cancelled) return;

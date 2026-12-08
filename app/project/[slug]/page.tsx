@@ -19,7 +19,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: `${project.title} | ${site.name}`,
-    description: `${project.client} — ${project.subtitle}`,
+    description: project.description ?? `${project.client} — ${project.category}`,
+    openGraph: {
+      title: `${project.title} | ${site.name}`,
+      description: project.description,
+      images: [{ url: project.image }],
+    },
   };
 }
 

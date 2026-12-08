@@ -15,7 +15,7 @@ type HeroContentProps = {
 };
 
 export default function HeroContent({ y, scale }: HeroContentProps) {
-  const { introComplete } = useUI();
+  const { introComplete, wordmarkRevealReady } = useUI();
   const ref = useRef<HTMLElement>(null);
 
   return (
@@ -26,7 +26,8 @@ export default function HeroContent({ y, scale }: HeroContentProps) {
       >
         <MediaCover
           image={heroMedia.image}
-          video={heroMedia.video}
+          // Mount just before the reveal: no second decoder of the same file during the intro.
+          video={introComplete || wordmarkRevealReady ? heroMedia.video : undefined}
           priority
           alt="Hero reel"
           handoffId="hero-reel"

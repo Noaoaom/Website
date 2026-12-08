@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { endVideoHandoff, getVideoHandoffTime } from "@/lib/videoHandoff";
-import { useFinePointer } from "../hooks";
+import { useAllowVideo } from "../hooks";
 
 type MediaCoverProps = {
   image: string;
@@ -46,7 +46,7 @@ export default function MediaCover({
   const ref = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const blurVideoRef = useRef<HTMLVideoElement>(null);
-  const finePointer = useFinePointer();
+  const allowVideo = useAllowVideo();
   const [shouldLoad, setShouldLoad] = useState(priority);
   const [videoReady, setVideoReady] = useState(false);
   const isSvg = image.endsWith(".svg");
@@ -71,7 +71,7 @@ export default function MediaCover({
   }, [priority, preloadMargin, shouldLoad]);
 
   useEffect(() => {
-    if (!video || !shouldLoad) return;
+    if (!video || !shouldLoad || !allowVideo) return;
     const el = videoRef.current;
     if (!el) return;
 
@@ -97,10 +97,10 @@ export default function MediaCover({
         el.removeEventListener("canplay", tryPlay);
       };
     }
-  }, [video, shouldLoad, priority]);
+  }, [video, shouldLoad, priority, allowVideo]);
 
   useEffect(() => {
-    if (!video || !shouldLoad || !videoHandoff) return;
+    if (!video || !shouldLoad || !videoHandoff || !allowVideo) return;
     const el = videoRef.current;
     if (!el) return;
 
@@ -120,10 +120,10 @@ export default function MediaCover({
     }
     el.addEventListener("loadedmetadata", seek, { once: true });
     return () => el.removeEventListener("loadedmetadata", seek);
-  }, [video, shouldLoad, videoHandoff]);
+  }, [video, shouldLoad, videoHandoff, allowVideo]);
 
   useEffect(() => {
-    if (!video || !playOnView || !shouldLoad || priority) return;
+    if (!video || !playOnView || !shouldLoad || priority || !allowVideo) return;
     const node = ref.current;
     if (!node) return;
 
@@ -145,11 +145,12 @@ export default function MediaCover({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [video, playOnView, shouldLoad, priority]);
+  }, [video, playOnView, shouldLoad, priority, allowVideo]);
 
-  const showVideo = Boolean(video) && finePointer && videoReady;
-  const showImage = shouldLoad && (!video || !showVideo);
-  const poster = video && portrait ? undefined : image;
+  const showVideo = Boolean(video) && allowVideo && videoReady;
+  // Poster stays underneath; the video fades in over it (no black gap).
+  const showImage = shouldLoad;
+  const poster = isSvg ? undefined : image;
 
   const renderImage = (layerClass: string) =>
     showImage ? (
@@ -177,7 +178,7 @@ export default function MediaCover({
     videoElRef: RefObject<HTMLVideoElement | null>,
     options?: { blur?: boolean }
   ) =>
-    video && shouldLoad ? (
+    video && shouldLoad && allowVideo ? (
       options?.blur ? (
         <div
           className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${
@@ -227,11 +228,23 @@ export default function MediaCover({
     >
       {portrait ? (
         <>
-          <div className="absolute inset-0 overflow-hidden bg-black">
-            {video ? renderVideo(backgroundClass, blurVideoRef, { blur: true }) : renderImage(backgroundClass)}
+          {/* Blurred side fill from the poster: one decoder per clip instead of two. */}
+          <div className="absolute inset-0 overflow-hidden bg-black" aria-hidden>
+            {shouldLoad && !isSvg ? (
+              <div className="absolute inset-0 scale-[1.35] blur-[48px] brightness-[0.5]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image}
+                  alt=""
+                  decoding="async"
+                  className={`absolute inset-0 h-full w-full ${backgroundClass}`}
+                />
+              </div>
+            ) : null}
           </div>
           <div className="absolute inset-0 z-[1]">
-            {video ? renderVideo(foregroundClass, videoRef) : renderImage(foregroundClass)}
+            {renderImage(foregroundClass)}
+            {renderVideo(foregroundClass, videoRef)}
           </div>
         </>
       ) : (

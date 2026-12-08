@@ -264,9 +264,12 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   const startProjectTransition = useCallback(
     (slug: string, homeScrollY?: number, origin?: TransitionOrigin) => {
-      if (typeof window !== "undefined" && window.location.pathname === "/") {
+      if (typeof window !== "undefined") {
         homeReturnProjectSlugRef.current = slug;
-        homeReturnScrollRef.current = homeScrollY ?? null;
+        // From a project page (Next) there is no home scroll to restore:
+        // Back scrolls to the section of the project actually shown.
+        homeReturnScrollRef.current =
+          window.location.pathname === "/" ? homeScrollY ?? null : null;
       }
       setProjectTransitionOrigin(origin ?? null);
       setProjectTransitionSlug(slug);

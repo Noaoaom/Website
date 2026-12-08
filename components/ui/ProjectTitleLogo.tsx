@@ -3,6 +3,7 @@ type ProjectTitleLogoProps = {
   alt: string;
   className?: string;
   color?: string;
+  align?: "center" | "left";
 };
 
 /** Project wordmark rendered in brand red via CSS mask. */
@@ -11,11 +12,13 @@ export default function ProjectTitleLogo({
   alt,
   className = "",
   color = "#d60001",
+  align = "center",
 }: ProjectTitleLogoProps) {
   return (
     <div
-      role="img"
-      aria-label={alt}
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
       className={`block ${className}`}
       style={{
         backgroundColor: color,
@@ -25,8 +28,8 @@ export default function ProjectTitleLogo({
         maskSize: "contain",
         WebkitMaskRepeat: "no-repeat",
         maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
+        WebkitMaskPosition: align === "left" ? "left center" : "center",
+        maskPosition: align === "left" ? "left center" : "center",
       }}
     />
   );
